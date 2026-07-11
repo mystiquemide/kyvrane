@@ -1,4 +1,4 @@
-Current phase: Foundation
-Completed: concept, validated name, architecture, initial deterministic engine contract, repository memory automation.
+Current phase: Backend sponsor adapters
+Completed: foundation; deterministic execution math; severity-based APPROVE, REVIEW, and BLOCK policies; evidence and notional thresholds; request validation; analyze API integration tests.
 Blocked: SoSoValue Buildathon API access has not been verified.
-Next: complete deterministic backend engine with REVIEW boundaries and edge-case coverage.
+Next: implement the server-side SoSoValue adapter with explicit live/demo source state, followed by SoDEX order-book modeling.

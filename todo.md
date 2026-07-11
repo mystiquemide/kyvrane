@@ -1,7 +1,7 @@
 # Build Queue
 
 - [x] Foundation and repository discipline
-- [ ] Complete deterministic decision engine
+- [x] Complete deterministic decision engine
 - [ ] Implement SoSoValue adapter
 - [ ] Implement SoDEX adapter
 - [ ] Add API integration tests

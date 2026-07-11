@@ -13,24 +13,24 @@ Kyvrane verifies SoSoValue evidence, SoDEX execution conditions, and determinist
 - MVP excludes custody and real-money autonomous execution.
 
 ## Current phase
-Foundation.
+Deterministic backend engine complete; sponsor adapter implementation is next.
 
 ## Completed
-Concept, name validation, architecture, implementation plan, initial engine contract, and repository automation.
+Concept, architecture, implementation plan, automated repository memory, severity-based `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional limits, validated analyze API, and unit/integration coverage.
 
 ## Open blockers
 SoSoValue Buildathon API access remains unverified.
 
 ## Next step
-Complete the deterministic backend engine before sponsor adapters or product UI.
+Implement and verify the SoSoValue server-side adapter, then the SoDEX order-book adapter.
 
 ## Verification
 `npm run verify`
 
 <!-- GENERATED_STATE_START -->
 ## Automatically refreshed repository state
-- Updated: 2026-07-11T15:42:55.653Z
+- Updated: 2026-07-11T15:52:23.826Z
 - Branch: main
-- Previous commit: 438a7fd
-- Staged files: .env.example, .githooks/pre-commit, .gitignore, AGENTS.md, APP_FLOW.md, DESIGN_SYSTEM.md, LESSONS.md, PRD.md, README.md, TECH_STACK.md, docs/IMPLEMENTATION_PLAN.md, memory.md, package-lock.json, package.json, progress.txt, public/file.svg, public/globe.svg, public/next.svg, public/vercel.svg, public/window.svg, scripts/update-memory.mjs, src/app/api/health/route.ts, src/app/api/trades/analyze/route.ts, src/app/favicon.ico, src/app/globals.css, src/app/page.tsx, src/components/integration-status/IntegrationStatus.tsx, src/lib/adapters/sodex/index.ts, src/lib/adapters/sosovalue/index.ts, src/lib/adapters/types.ts, src/lib/engine/calculations.ts, src/lib/engine/policies.ts, src/lib/engine/receipt.ts, src/lib/engine/verdict.ts, src/types/trade.ts, tests/unit/decision-engine.test.ts, todo.md
+- Previous commit: 1d6f04e
+- Staged files: README.md, memory.md, progress.txt, src/app/api/trades/analyze/route.ts, src/lib/engine/policies.ts, src/lib/engine/verdict.ts, src/lib/schemas/trade-assessment.ts, src/types/trade.ts, tests/integration/analyze-route.test.ts, tests/unit/decision-engine.test.ts, todo.md, vitest.config.ts
 <!-- GENERATED_STATE_END -->

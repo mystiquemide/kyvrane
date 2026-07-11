@@ -53,6 +53,56 @@ describe("Kyvrane deterministic decision engine", () => {
     expect(result.policyVersion).toBe("2026-07-11");
   });
 
+  it("routes warning-level evidence and large trades to manual review", () => {
+    const result = evaluateTrade({
+      ...baseInput,
+      proposal: {
+        ...baseInput.proposal,
+        quantity: 6,
+        referencePriceUsd: 3_000,
+        expectedReturnPct: 3,
+      },
+      execution: { slippagePct: 0.2, feesPct: 0.25, marketImpactPct: 0.1 },
+      evidence: { freshnessMinutes: 40, contradictionCount: 1 },
+      policy: {
+        ...baseInput.policy,
+        reviewEvidenceAgeMinutes: 30,
+        maximumEvidenceAgeMinutes: 60,
+        maximumContradictions: 1,
+        manualReviewNotionalUsd: 10_000,
+        maximumTradeNotionalUsd: 25_000,
+      },
+    });
+
+    expect(result.verdict).toBe("REVIEW");
+    expect(result.reasonCodes).toEqual([
+      "EVIDENCE_REVIEW_AGE",
+      "EVIDENCE_HAS_CONTRADICTION",
+      "NOTIONAL_REQUIRES_CONFIRMATION",
+    ]);
+  });
+
+  it("blocks trades above the maximum notional even when edge is positive", () => {
+    const result = evaluateTrade({
+      ...baseInput,
+      proposal: {
+        ...baseInput.proposal,
+        quantity: 10,
+        referencePriceUsd: 3_000,
+        expectedReturnPct: 5,
+      },
+      execution: { slippagePct: 0.2, feesPct: 0.25, marketImpactPct: 0.1 },
+      evidence: { freshnessMinutes: 10, contradictionCount: 0 },
+      policy: {
+        ...baseInput.policy,
+        maximumTradeNotionalUsd: 25_000,
+      },
+    });
+
+    expect(result.verdict).toBe("BLOCK");
+    expect(result.reasonCodes).toContain("TRADE_NOTIONAL_ABOVE_MAXIMUM");
+  });
+
   it("approves a trade only when every deterministic policy passes", () => {
     const result = evaluateTrade({
       ...baseInput,
