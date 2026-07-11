@@ -29,8 +29,8 @@ Implement and verify the SoSoValue server-side adapter, then the SoDEX order-boo
 
 <!-- GENERATED_STATE_START -->
 ## Automatically refreshed repository state
-- Updated: 2026-07-11T15:52:23.826Z
-- Branch: main
-- Previous commit: 1d6f04e
-- Staged files: README.md, memory.md, progress.txt, src/app/api/trades/analyze/route.ts, src/lib/engine/policies.ts, src/lib/engine/verdict.ts, src/lib/schemas/trade-assessment.ts, src/types/trade.ts, tests/integration/analyze-route.test.ts, tests/unit/decision-engine.test.ts, todo.md, vitest.config.ts
+- Updated: 2026-07-11T16:15:51.934Z
+- Branch: feat/sosovalue-adapter
+- Previous commit: 85eadf5
+- Staged files: src/lib/adapters/sosovalue/server.ts, tests/unit/adapters/sosovalue.test.ts
 <!-- GENERATED_STATE_END -->
