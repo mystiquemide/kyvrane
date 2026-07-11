@@ -1,6 +1,7 @@
 import { createSoDexAdapter, estimateFill } from "@/lib/adapters/sodex/server";
 import { createSoSoValueAdapter } from "@/lib/adapters/sosovalue/server";
 import { evaluateTrade } from "@/lib/engine/verdict";
+import { createReceipt, receiptStore } from "@/lib/engine/receipt";
 import { isTradeAssessmentInput } from "@/lib/schemas/trade-assessment";
 import type { EvidenceResult, SlippageResult, TradeAssessmentInput } from "@/types/trade";
 
@@ -83,6 +84,9 @@ export async function POST(request: Request) {
     ...(evidence ? { evidence } : {}),
     ...(slippage ? { slippage } : {}),
   };
+  const decisionWithSources = { ...decision, adapterResults };
+  const receipt = await createReceipt(evaluatedInput, decisionWithSources);
+  receiptStore.save(receipt);
 
-  return json({ ...decision, adapterResults });
+  return json({ ...decisionWithSources, receipt });
 }

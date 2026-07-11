@@ -30,8 +30,16 @@ npm run verify
 `memory.md` contains durable project state. The versioned pre-commit hook calls `scripts/update-memory.mjs`, replaces only its generated section, stages the result, and verifies the project. Human-maintained sections are preserved.
 
 ## Build status
-The deterministic backend and sponsor adapter phases are operational: execution math, severity-aware `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional controls, request validation, SoSoValue evidence normalization, SoDEX order-book retrieval, deterministic fill/slippage modeling, and automated tests. Live sponsor endpoint access remains unverified; adapters expose explicit `live` or `demo` source metadata.
+The backend is operational: deterministic execution math, severity-aware `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional controls, request validation, SoSoValue evidence normalization, SoDEX fill/slippage modeling, immutable proof receipts, receipt retrieval/replay APIs, and automated tests. Live sponsor endpoint access remains unverified; adapters expose explicit `live` or `demo` source metadata.
 
 ## Analyze API
 
-`POST /api/trades/analyze` accepts a validated proposal, execution conditions, evidence state, and policy. Invalid JSON or financially invalid values return a generic `400` response without leaking request data or internal errors.
+`POST /api/trades/analyze` accepts a validated proposal, obtains configured sponsor data, evaluates deterministic policy, persists a process-local immutable receipt, and returns both the verdict and receipt. Invalid JSON or financially invalid values return a generic `400` response without leaking request data or internal errors.
+
+## Receipt APIs
+
+- `GET /api/receipts` lists receipts newest first.
+- `GET /api/receipts/:id` retrieves one receipt.
+- `POST /api/receipts/:id/replay` reevaluates the captured assessment while retaining its source metadata.
+
+Receipt hashes are deterministic SHA-256 hashes of canonical receipt content. IDs are unique UUIDs. The backend repository is process-local by design for the current MVP; durable user history will be browser-local in the interface phase, matching the product architecture.

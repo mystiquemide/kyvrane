@@ -13,24 +13,24 @@ Kyvrane verifies SoSoValue evidence, SoDEX execution conditions, and determinist
 - MVP excludes custody and real-money autonomous execution.
 
 ## Current phase
-Sponsor adapters and deterministic analyze API integration complete; proof receipt persistence is next.
+Backend receipt generation and APIs complete; product interface and browser-local history are next.
 
 ## Completed
-Concept, architecture, implementation plan, automated repository memory, severity-based `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional limits, validated analyze API, SoSoValue and SoDEX adapters, live adapter inputs feeding deterministic verdicts, and unit/integration coverage.
+Concept, architecture, implementation plan, automated repository memory, deterministic policies, trade-notional limits, validated analyze API, SoSoValue and SoDEX adapters, live adapter inputs feeding verdicts, immutable SHA-256 proof receipts, process-local receipt retrieval and replay APIs, and automated coverage.
 
 ## Open blockers
 SoSoValue Buildathon API access remains unverified.
 
 ## Next step
-Add proof receipt persistence, retrieval, and replay coverage.
+Build the product interface with durable browser-local receipt history.
 
 ## Verification
 `npm run verify`
 
 <!-- GENERATED_STATE_START -->
 ## Automatically refreshed repository state
-- Updated: 2026-07-11T21:38:11.538Z
+- Updated: 2026-07-11T21:58:54.959Z
 - Branch: feat/sodex-adapter
-- Previous commit: 31f1ec4
-- Staged files: memory.md, progress.txt, src/app/api/trades/analyze/route.ts, src/types/trade.ts, tests/integration/analyze-route.test.ts, todo.md
+- Previous commit: b0b3b20
+- Staged files: README.md, memory.md, progress.txt, src/app/api/receipts/[id]/replay/route.ts, src/app/api/receipts/[id]/route.ts, src/app/api/receipts/route.ts, src/app/api/trades/analyze/route.ts, src/lib/engine/receipt.ts, tests/integration/receipt-routes.test.ts, tests/unit/receipt-store.test.ts, todo.md
 <!-- GENERATED_STATE_END -->
