@@ -1,0 +1,11 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+const path = "memory.md";
+const start = "<!-- GENERATED_STATE_START -->";
+const end = "<!-- GENERATED_STATE_END -->";
+const run = (args) => { try { return execFileSync("git", args, { encoding: "utf8" }).trim() || "none"; } catch { return "unavailable"; } };
+const content = readFileSync(path, "utf8");
+if (!content.includes(start) || !content.includes(end)) throw new Error("memory.md markers are missing");
+const staged = run(["diff", "--cached", "--name-only"]).split("\n").filter(Boolean).join(", ") || "none";
+const generated = `${start}\n## Automatically refreshed repository state\n- Updated: ${new Date().toISOString()}\n- Branch: ${run(["branch", "--show-current"])}\n- Previous commit: ${run(["rev-parse", "--short", "HEAD"])}\n- Staged files: ${staged}\n${end}`;
+writeFileSync(path, content.replace(new RegExp(`${start}[\\s\\S]*?${end}`), generated));

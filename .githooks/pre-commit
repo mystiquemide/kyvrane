@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+npm run memory:update
+git add memory.md
+npm run verify
