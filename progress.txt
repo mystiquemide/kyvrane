@@ -1,4 +1,4 @@
-Current phase: Backend sponsor adapters
-Completed: foundation; deterministic execution math; severity-based APPROVE, REVIEW, and BLOCK policies; evidence and notional thresholds; request validation; analyze API integration tests.
-Blocked: SoSoValue Buildathon API access has not been verified.
-Next: implement the server-side SoSoValue adapter with explicit live/demo source state, followed by SoDEX order-book modeling.
+Current phase: Deployment readiness
+Completed: deterministic backend; sponsor adapters; auditable proof receipts and replay APIs; responsive trade authorization workspace; live verdict and provenance display; durable browser-local receipt history; sponsor-failure fallback; automated and browser QA.
+Blocked: Live sponsor API endpoint access has not been verified.
+Next: deploy the production build and run public-route browser QA.

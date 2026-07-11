@@ -2,9 +2,10 @@
 
 - [x] Foundation and repository discipline
 - [x] Complete deterministic decision engine
-- [ ] Implement SoSoValue adapter
-- [ ] Implement SoDEX adapter
-- [ ] Add API integration tests
-- [ ] Build product interface and receipt history
+- [x] Implement SoSoValue adapter
+- [x] Implement SoDEX adapter
+- [x] Integrate sponsor adapters into analyze API
+- [x] Build proof receipt generation, retrieval, and replay APIs
+- [x] Build product interface and receipt history
 - [ ] Deploy and run browser QA
 - [ ] Record submission walkthrough
