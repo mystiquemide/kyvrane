@@ -30,7 +30,7 @@ npm run verify
 `memory.md` contains durable project state. The versioned pre-commit hook calls `scripts/update-memory.mjs`, replaces only its generated section, stages the result, and verifies the project. Human-maintained sections are preserved.
 
 ## Build status
-The deterministic backend phase is operational: execution math, severity-aware `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional controls, request validation, and API integration tests. The next backend phase is the live SoSoValue adapter, followed by SoDEX order-book modeling.
+The deterministic backend and sponsor adapter phases are operational: execution math, severity-aware `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional controls, request validation, SoSoValue evidence normalization, SoDEX order-book retrieval, deterministic fill/slippage modeling, and automated tests. Live sponsor endpoint access remains unverified; adapters expose explicit `live` or `demo` source metadata.
 
 ## Analyze API
 

@@ -29,8 +29,8 @@ Implement and verify the SoSoValue server-side adapter, then the SoDEX order-boo
 
 <!-- GENERATED_STATE_START -->
 ## Automatically refreshed repository state
-- Updated: 2026-07-11T16:15:51.934Z
-- Branch: feat/sosovalue-adapter
-- Previous commit: 85eadf5
-- Staged files: src/lib/adapters/sosovalue/server.ts, tests/unit/adapters/sosovalue.test.ts
+- Updated: 2026-07-11T16:57:41.209Z
+- Branch: feat/sodex-adapter
+- Previous commit: 3ab32f7
+- Staged files: README.md, progress.txt, src/lib/adapters/sodex/server.ts, tests/unit/adapters/sodex.test.ts, todo.md
 <!-- GENERATED_STATE_END -->
