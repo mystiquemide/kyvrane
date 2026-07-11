@@ -66,8 +66,8 @@ export async function POST(request: Request) {
 
   const tradeInput = input as TradeAssessmentInput;
   const [evidence, slippage] = await Promise.all([
-    adaptEvidence(tradeInput.proposal.symbol),
-    adaptSlippage(tradeInput),
+    adaptEvidence(tradeInput.proposal.symbol).catch(() => null),
+    adaptSlippage(tradeInput).catch(() => null),
   ]);
 
   const evaluatedInput: TradeAssessmentInput = {

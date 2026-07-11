@@ -24,7 +24,25 @@ const requestFor = (body: unknown) => new Request("http://localhost/api/trades/a
 describe("POST /api/trades/analyze", () => {
   afterEach(() => {
     delete process.env.SODEX_API_BASE_URL;
+    delete process.env.SOSOVALUE_API_KEY;
+    delete process.env.SOSOVALUE_API_BASE_URL;
     vi.restoreAllMocks();
+  });
+
+  it("continues deterministically when a configured sponsor is unavailable", async () => {
+    process.env.SOSOVALUE_API_KEY = "invalid";
+    process.env.SOSOVALUE_API_BASE_URL = "https://api.sosovalue.example";
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => "Unauthorized" } as Response);
+
+    const response = await POST(requestFor(validInput));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      verdict: "APPROVE",
+      execution: { slippagePct: 0.2 },
+      adapterResults: {},
+      receipt: { id: expect.any(String) },
+    });
   });
 
   it("uses SoDEX fill slippage in the deterministic verdict", async () => {

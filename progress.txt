@@ -1,4 +1,4 @@
-Current phase: Product interface
-Completed: foundation; deterministic execution math and policies; validated analyze API; SoSoValue and SoDEX adapters; sponsor data wired into verdicts; immutable SHA-256 proof receipts; process-local receipt repository; list, detail, and replay APIs; end-to-end receipt tests.
+Current phase: Deployment readiness
+Completed: deterministic backend; sponsor adapters; auditable proof receipts and replay APIs; responsive trade authorization workspace; live verdict and provenance display; durable browser-local receipt history; sponsor-failure fallback; automated and browser QA.
 Blocked: Live sponsor API endpoint access has not been verified.
-Next: build the product interface with durable browser-local receipt history.
+Next: deploy the production build and run public-route browser QA.
