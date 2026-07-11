@@ -1,4 +1,4 @@
 Current phase: Backend integration
-Completed: foundation; deterministic execution math; severity-based APPROVE, REVIEW, and BLOCK policies; evidence and notional thresholds; request validation; analyze API integration tests; SoSoValue server adapter; SoDEX order-book adapter and deterministic fill/slippage model.
+Completed: foundation; deterministic execution math; severity-based APPROVE, REVIEW, and BLOCK policies; evidence and notional thresholds; request validation; analyze API integration tests; SoSoValue server adapter; SoDEX order-book adapter and deterministic fill/slippage model; sponsor adapter outputs wired into the analyze API and deterministic verdict.
 Blocked: Live sponsor API endpoint access has not been verified.
-Next: integrate sponsor adapter outputs into the analyze API and add end-to-end receipt tests.
+Next: add end-to-end proof receipt persistence and replay tests.

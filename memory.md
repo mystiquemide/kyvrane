@@ -13,24 +13,24 @@ Kyvrane verifies SoSoValue evidence, SoDEX execution conditions, and determinist
 - MVP excludes custody and real-money autonomous execution.
 
 ## Current phase
-Deterministic backend engine complete; sponsor adapter implementation is next.
+Sponsor adapters and deterministic analyze API integration complete; proof receipt persistence is next.
 
 ## Completed
-Concept, architecture, implementation plan, automated repository memory, severity-based `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional limits, validated analyze API, and unit/integration coverage.
+Concept, architecture, implementation plan, automated repository memory, severity-based `APPROVE` / `REVIEW` / `BLOCK` policies, trade-notional limits, validated analyze API, SoSoValue and SoDEX adapters, live adapter inputs feeding deterministic verdicts, and unit/integration coverage.
 
 ## Open blockers
 SoSoValue Buildathon API access remains unverified.
 
 ## Next step
-Implement and verify the SoSoValue server-side adapter, then the SoDEX order-book adapter.
+Add proof receipt persistence, retrieval, and replay coverage.
 
 ## Verification
 `npm run verify`
 
 <!-- GENERATED_STATE_START -->
 ## Automatically refreshed repository state
-- Updated: 2026-07-11T16:57:41.209Z
+- Updated: 2026-07-11T21:38:11.538Z
 - Branch: feat/sodex-adapter
-- Previous commit: 3ab32f7
-- Staged files: README.md, progress.txt, src/lib/adapters/sodex/server.ts, tests/unit/adapters/sodex.test.ts, todo.md
+- Previous commit: 31f1ec4
+- Staged files: memory.md, progress.txt, src/app/api/trades/analyze/route.ts, src/types/trade.ts, tests/integration/analyze-route.test.ts, todo.md
 <!-- GENERATED_STATE_END -->
