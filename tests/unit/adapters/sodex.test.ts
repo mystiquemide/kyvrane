@@ -34,6 +34,42 @@ describe("estimateFill", () => {
     expect(result.slippagePct).toBe(0.51);
   });
 
+  it("sorts unsorted asks by ascending price without mutating the book", () => {
+    const unsortedBook: OrderBook = {
+      ...book,
+      asks: [
+        { price: 103, quantity: 2 },
+        { price: 101, quantity: 2 },
+        { price: 102, quantity: 2 },
+      ],
+    };
+    const originalAsks = structuredClone(unsortedBook.asks);
+
+    const result = estimateFill(unsortedBook, "BUY", 3);
+
+    expect(result.bestPrice).toBe(101);
+    expect(result.averageFillPrice).toBe(101.33);
+    expect(unsortedBook.asks).toEqual(originalAsks);
+  });
+
+  it("sorts unsorted bids by descending price without mutating the book", () => {
+    const unsortedBook: OrderBook = {
+      ...book,
+      bids: [
+        { price: 97, quantity: 2 },
+        { price: 99, quantity: 2 },
+        { price: 98, quantity: 2 },
+      ],
+    };
+    const originalBids = structuredClone(unsortedBook.bids);
+
+    const result = estimateFill(unsortedBook, "SELL", 3);
+
+    expect(result.bestPrice).toBe(99);
+    expect(result.averageFillPrice).toBe(98.67);
+    expect(unsortedBook.bids).toEqual(originalBids);
+  });
+
   it("reports unfilled quantity when depth is insufficient", () => {
     const result = estimateFill(book, "BUY", 10);
 
@@ -68,6 +104,19 @@ describe("createSoDexAdapter", () => {
     expect(fetch).toHaveBeenCalledWith(
       "https://api.sodex.example/v1/orderbook?symbol=ETH-USDC",
       expect.objectContaining({ headers: { Accept: "application/json" } }),
+    );
+  });
+
+  it("rejects a live order book for a different symbol", async () => {
+    process.env.SODEX_API_BASE_URL = "https://api.sodex.example/v1";
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...book, symbol: "BTC-USDC" }),
+      text: async () => "",
+    } as Response);
+
+    await expect(createSoDexAdapter().getOrderBook("ETH-USDC")).rejects.toThrow(
+      "SoDEX order book symbol mismatch: requested ETH-USDC, received BTC-USDC",
     );
   });
 

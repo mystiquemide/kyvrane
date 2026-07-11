@@ -21,7 +21,9 @@ export function estimateFill(book: OrderBook, side: TradeProposal["side"], quant
   }
 
   const levels = side === "BUY" ? book.asks : book.bids;
-  const executable = levels.filter(isValidLevel);
+  const executable = levels
+    .filter(isValidLevel)
+    .sort((left, right) => (side === "BUY" ? left.price - right.price : right.price - left.price));
 
   if (executable.length === 0) {
     throw new Error("Order book has no executable levels");
@@ -74,6 +76,9 @@ export function createSoDexAdapter(): SoDexAdapter {
       const raw = await response.json();
       if (!isOrderBook(raw)) {
         throw new Error("Invalid SoDEX order book shape");
+      }
+      if (raw.symbol !== symbol) {
+        throw new Error(`SoDEX order book symbol mismatch: requested ${symbol}, received ${raw.symbol}`);
       }
 
       return { data: raw, source: source("live") };
