@@ -10,6 +10,7 @@ import type { TradeAssessmentInput } from "../../src/types/trade";
  * A trader reading a BLOCK should never see a raw enum.
  */
 const EMITTABLE_CODES = [
+  "INSUFFICIENT_LIQUIDITY",
   "NET_EDGE_BELOW_MINIMUM",
   "SLIPPAGE_ABOVE_MAXIMUM",
   "EVIDENCE_TOO_OLD",

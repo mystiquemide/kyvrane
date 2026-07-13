@@ -43,6 +43,8 @@ async function adaptSlippage(
     slippagePct: fillEstimate.slippagePct,
     feesPct: input.execution.feesPct,
     marketImpactPct: input.execution.marketImpactPct,
+    fillComplete: fillEstimate.complete,
+    unfilledQuantity: fillEstimate.unfilledQuantity,
     source: result.source,
     fillEstimate: {
       filledQuantity: fillEstimate.filledQuantity,
@@ -83,7 +85,13 @@ export async function POST(request: Request) {
       ? { freshnessMinutes: evidence.freshnessMinutes, contradictionCount: evidence.contradictionCount }
       : tradeInput.evidence,
     execution: slippage
-      ? { slippagePct: slippage.slippagePct, feesPct: slippage.feesPct, marketImpactPct: slippage.marketImpactPct }
+      ? {
+          slippagePct: slippage.slippagePct,
+          feesPct: slippage.feesPct,
+          marketImpactPct: slippage.marketImpactPct,
+          fillComplete: slippage.fillComplete,
+          unfilledQuantity: slippage.unfilledQuantity,
+        }
       : tradeInput.execution,
   };
   const decision = evaluateTrade(evaluatedInput);

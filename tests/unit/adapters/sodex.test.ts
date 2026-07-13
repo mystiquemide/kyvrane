@@ -96,39 +96,58 @@ describe("createSoDexAdapter", () => {
     expect(result.source).toMatchObject({ provider: "SoDEX", mode: "demo" });
   });
 
-  it("fetches and validates a live order book", async () => {
+  /**
+   * These previously asserted an invented contract (`/orderbook?symbol=` returning object
+   * levels) that does not exist. The real SoDEX API is
+   * `GET {base}/markets/{vBASE_vQUOTE}/orderbook?limit=n` returning `[price, qty]` string
+   * tuples inside a `data` envelope. See sodex-live.test.ts for the real-shape coverage.
+   */
+  it("fetches a live order book from the documented market endpoint", async () => {
     process.env.SODEX_API_BASE_URL = "https://api.sodex.example/v1";
-    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => book, text: async () => "" } as Response);
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ code: 0, data: { bids: [["99", "2"]], asks: [["101", "2"]] } }),
+      text: async () => "",
+    } as Response);
 
     const result = await createSoDexAdapter().getOrderBook("ETH-USDC");
 
-    expect(result.data).toEqual(book);
     expect(result.source.mode).toBe("live");
+    expect(result.data.asks[0]).toEqual({ price: 101, quantity: 2 });
     expect(fetch).toHaveBeenCalledWith(
-      "https://api.sodex.example/v1/orderbook?symbol=ETH-USDC",
+      "https://api.sodex.example/v1/markets/vETH_vUSDC/orderbook?limit=50",
       expect.objectContaining({ headers: { Accept: "application/json" } }),
     );
   });
 
-  it("rejects a live order book for a different symbol", async () => {
+  /**
+   * Design change, made deliberately. The adapter used to throw on a venue failure, which
+   * left the route with no sponsor data at all: it silently fell back to the caller's own
+   * claimed slippage and the receipt showed no SoDEX provenance whatsoever.
+   *
+   * A failure now degrades to the demo book and is labelled `demo`, so the receipt states
+   * plainly that the number did not come from the live venue. That is strictly more honest
+   * than dropping the provenance and quietly trusting the caller.
+   */
+  it("degrades to a demo-labelled book on HTTP failure rather than dropping provenance", async () => {
+    process.env.SODEX_API_BASE_URL = "https://api.sodex.example/v1";
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503, text: async () => "Unavailable" } as Response);
+
+    const result = await createSoDexAdapter().getOrderBook("ETH-USDC");
+
+    expect(result.source.mode).toBe("demo");
+    expect(result.data.asks.length).toBeGreaterThan(0);
+  });
+
+  it("degrades to a demo-labelled book on a malformed payload", async () => {
     process.env.SODEX_API_BASE_URL = "https://api.sodex.example/v1";
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ ...book, symbol: "BTC-USDC" }),
+      json: async () => ({ code: 0, data: { bids: "nonsense", asks: null } }),
       text: async () => "",
     } as Response);
 
-    await expect(createSoDexAdapter().getOrderBook("ETH-USDC")).rejects.toThrow(
-      "SoDEX order book symbol mismatch: requested ETH-USDC, received BTC-USDC",
-    );
-  });
-
-  it("throws explicit errors for HTTP failures and malformed payloads", async () => {
-    process.env.SODEX_API_BASE_URL = "https://api.sodex.example/v1";
-    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 503, text: async () => "Unavailable" } as Response);
-    await expect(createSoDexAdapter().getOrderBook("ETH-USDC")).rejects.toThrow("SoDEX API error 503: Unavailable");
-
-    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...book, asks: [{ price: -1, quantity: 2 }] }) } as Response);
-    await expect(createSoDexAdapter().getOrderBook("ETH-USDC")).rejects.toThrow("Invalid SoDEX order book shape");
+    const result = await createSoDexAdapter().getOrderBook("ETH-USDC");
+    expect(result.source.mode).toBe("demo");
   });
 });

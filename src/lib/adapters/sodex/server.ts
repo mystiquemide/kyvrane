@@ -2,6 +2,7 @@ import type { ProviderResult, SourceMetadata } from "../types";
 import type { OrderBook, OrderBookLevel, SoDexAdapter } from "./index";
 import type { TradeProposal } from "@/types/trade";
 import { demoOrderBook } from "./demo";
+import { toSodexSymbol } from "./symbols";
 
 export interface FillEstimate {
   requestedQuantity: number;
@@ -66,26 +67,29 @@ export function createSoDexAdapter(): SoDexAdapter {
         return { data: demoOrderBook(symbol), source: source("demo") };
       }
 
-      const target = `${baseUrl.replace(/\/$/, "")}/orderbook?symbol=${encodeURIComponent(symbol)}`;
-      const response = await fetch(target, { headers: { Accept: "application/json" } });
+      // GET {base}/markets/{vBASE_vQUOTE}/orderbook?limit=n  (public, no auth)
+      const venueSymbol = toSodexSymbol(symbol);
+      const target = `${baseUrl.replace(/\/$/, "")}/markets/${encodeURIComponent(venueSymbol)}/orderbook?limit=${DEPTH_LIMIT}`;
 
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(`SoDEX API error ${response.status}: ${text}`);
-      }
+      // A venue outage must never take a verdict down, and must never be laundered
+      // into looking like live data. Any failure degrades to the demo book, labelled demo.
+      try {
+        const response = await fetch(target, { headers: { Accept: "application/json" } });
+        if (!response.ok) return { data: demoOrderBook(symbol), source: source("demo") };
 
-      const raw = await response.json();
-      if (!isOrderBook(raw)) {
-        throw new Error("Invalid SoDEX order book shape");
-      }
-      if (raw.symbol !== symbol) {
-        throw new Error(`SoDEX order book symbol mismatch: requested ${symbol}, received ${raw.symbol}`);
-      }
+        const raw = await response.json();
+        const book = parseOrderBook(raw, symbol);
+        if (!book) return { data: demoOrderBook(symbol), source: source("demo") };
 
-      return { data: raw, source: source("live") };
+        return { data: book, source: source("live") };
+      } catch {
+        return { data: demoOrderBook(symbol), source: source("demo") };
+      }
     },
   };
 }
+
+const DEPTH_LIMIT = 50;
 
 function source(mode: SourceMetadata["mode"]): SourceMetadata {
   return { provider: "SoDEX", mode, retrievedAt: new Date().toISOString() };
@@ -95,14 +99,36 @@ function isValidLevel(level: OrderBookLevel): boolean {
   return Number.isFinite(level.price) && level.price > 0 && Number.isFinite(level.quantity) && level.quantity > 0;
 }
 
-function isOrderBook(raw: unknown): raw is OrderBook {
-  if (typeof raw !== "object" || raw === null) return false;
-  const value = raw as Record<string, unknown>;
-  return (
-    typeof value.symbol === "string" &&
-    Array.isArray(value.bids) &&
-    Array.isArray(value.asks) &&
-    value.bids.every((level) => typeof level === "object" && level !== null && isValidLevel(level as OrderBookLevel)) &&
-    value.asks.every((level) => typeof level === "object" && level !== null && isValidLevel(level as OrderBookLevel))
-  );
+/**
+ * SoDEX returns `{ code: 0, data: { bids: [[price, qty], ...], asks: [...] } }`
+ * with the levels as string tuples. Normalize to the engine's numeric level shape
+ * and drop anything malformed rather than letting a bad level poison a fill estimate.
+ */
+function parseLevels(raw: unknown): OrderBookLevel[] | null {
+  if (!Array.isArray(raw)) return null;
+
+  const levels: OrderBookLevel[] = [];
+  for (const entry of raw) {
+    if (!Array.isArray(entry) || entry.length < 2) return null;
+    const level = { price: Number(entry[0]), quantity: Number(entry[1]) };
+    if (isValidLevel(level)) levels.push(level);
+  }
+  return levels;
+}
+
+function parseOrderBook(raw: unknown, symbol: string): OrderBook | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const envelope = raw as Record<string, unknown>;
+
+  if (typeof envelope.code === "number" && envelope.code !== 0) return null;
+
+  const data = envelope.data;
+  if (typeof data !== "object" || data === null) return null;
+  const payload = data as Record<string, unknown>;
+
+  const bids = parseLevels(payload.bids);
+  const asks = parseLevels(payload.asks);
+  if (!bids || !asks || (bids.length === 0 && asks.length === 0)) return null;
+
+  return { symbol, bids, asks };
 }

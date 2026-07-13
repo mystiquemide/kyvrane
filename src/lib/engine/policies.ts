@@ -9,6 +9,11 @@ export function evaluatePolicies(input: TradeAssessmentInput, execution: Executi
     ? undefined
     : input.proposal.quantity * input.proposal.referencePriceUsd;
 
+  // The venue could not fill the whole order from available depth. Slippage on the portion
+  // that *would* fill is meaningless as a risk signal here, because the rest of the order
+  // has no price at all. Never authorize capital against a book that cannot absorb it.
+  if (input.execution.fillComplete === false) blockers.push("INSUFFICIENT_LIQUIDITY");
+
   if (execution.netExecutableEdgePct < input.policy.minimumNetEdgePct) blockers.push("NET_EDGE_BELOW_MINIMUM");
   if (execution.slippagePct > input.policy.maximumSlippagePct) blockers.push("SLIPPAGE_ABOVE_MAXIMUM");
   if (input.evidence.freshnessMinutes > input.policy.maximumEvidenceAgeMinutes) blockers.push("EVIDENCE_TOO_OLD");

@@ -3,6 +3,7 @@
  * Keys must stay in lockstep with src/lib/engine/policies.ts.
  */
 export const REASON_LABELS: Record<string, string> = {
+  INSUFFICIENT_LIQUIDITY: "Order-book depth cannot fill this order in full",
   NET_EDGE_BELOW_MINIMUM: "Net executable edge is below the policy minimum",
   SLIPPAGE_ABOVE_MAXIMUM: "Estimated slippage exceeds the policy maximum",
   EVIDENCE_TOO_OLD: "Market evidence is outside the freshness window",

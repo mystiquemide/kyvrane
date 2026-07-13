@@ -26,6 +26,8 @@ export function getProviderStatuses(): ProviderStatus[] {
       feeds: "Market evidence: freshness and contradiction count",
     },
     {
+      // SoDEX order-book depth is a public, unauthenticated endpoint. It needs a base URL,
+      // not a key, which is why this can run live with no credentials provisioned.
       name: "SoDEX",
       mode: resolveMode([process.env.SODEX_API_BASE_URL]),
       feeds: "Order-book execution: slippage and fill estimate",

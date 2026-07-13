@@ -37,27 +37,33 @@ describe("POST /api/trades/analyze", () => {
     const response = await POST(requestFor(validInput));
     const body = await response.json();
 
-    // SoSoValue is configured but rejecting, so no evidence provenance is attached.
-    // SoDEX is unconfigured, so it still contributes a demo-labelled fill estimate.
-    // One sponsor failing must not take the verdict down with it.
+    // SoSoValue is configured but rejecting. It degrades to demo-labelled evidence rather
+    // than throwing, so the receipt still carries provenance and states plainly that the
+    // evidence is not live. SoDEX is unconfigured and contributes a demo fill estimate.
+    // One sponsor failing must not take the verdict down, and must not silently pass the
+    // caller's own numbers off as sponsor data.
     expect(response.status).toBe(200);
     expect(body.verdict).toBe("APPROVE");
-    expect(body.adapterResults.evidence).toBeUndefined();
+    expect(body.adapterResults.evidence.source.mode).toBe("demo");
     expect(body.adapterResults.slippage.source.mode).toBe("demo");
     expect(body.receipt.id).toEqual(expect.any(String));
   });
 
   it("uses SoDEX fill slippage in the deterministic verdict", async () => {
     process.env.SODEX_API_BASE_URL = "https://api.sodex.example/v1";
+    // Real SoDEX envelope: [price, quantity] string tuples under `data`.
+    // A thin book forces the order to walk, producing 1% slippage and a BLOCK.
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
-        symbol: "ETH-USDC",
-        bids: [{ price: 99, quantity: 10 }],
-        asks: [
-          { price: 100, quantity: 0.5 },
-          { price: 102, quantity: 0.5 },
-        ],
+        code: 0,
+        data: {
+          bids: [["99", "10"]],
+          asks: [
+            ["100", "0.5"],
+            ["102", "0.5"],
+          ],
+        },
       }),
       text: async () => "",
     } as Response);
