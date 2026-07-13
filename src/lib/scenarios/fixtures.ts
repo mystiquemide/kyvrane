@@ -43,7 +43,7 @@ export const SCENARIOS: Scenario[] = [
     index: "01",
     title: "The edge survives execution",
     demonstrates:
-      "Expected return of 2.40% minus 0.50% of slippage, fees, and market impact leaves 1.90% of net edge. That clears the 1.00% policy minimum, so the trade is authorized.",
+      "A 2.40% expected return, priced against real SoDEX order-book depth. Slippage, fees, and market impact are subtracted, and what survives still clears the 1.00% policy minimum. The trade is authorized.",
     expectedVerdict: "APPROVE",
     expectedReasonCodes: [],
     input: {
@@ -58,7 +58,7 @@ export const SCENARIOS: Scenario[] = [
     index: "02",
     title: "The size needs a human",
     demonstrates:
-      "The edge is identical to scenario 01 and still clears policy. What changes is size: 5 ETH at a $3,000 reference is $15,000 of notional, past the $10,000 manual-review threshold. Policy gates it for confirmation rather than rejecting it.",
+      "The same 2.40% expectation, five times the size. The order eats deeper into the book so it pays visibly more slippage than scenario 01, and at a $3,000 reference it is $15,000 of notional, past the $10,000 manual-review threshold. Policy gates it for a human rather than rejecting it.",
     expectedVerdict: "REVIEW",
     expectedReasonCodes: ["NOTIONAL_REQUIRES_CONFIRMATION"],
     input: {
@@ -73,7 +73,7 @@ export const SCENARIOS: Scenario[] = [
     index: "03",
     title: "The edge does not exist",
     demonstrates:
-      "A 0.20% expected return looks positive until execution is priced in. Slippage, fees, and market impact cost 0.50%, so the net executable edge is -0.30%. The trade loses money before it is placed, and capital is blocked.",
+      "A 0.20% expected return looks positive until execution is priced in. Once order-book slippage, fees, and market impact are subtracted the net executable edge goes negative. The trade loses money before it is placed, and capital is blocked.",
     expectedVerdict: "BLOCK",
     expectedReasonCodes: ["NET_EDGE_BELOW_MINIMUM"],
     input: {

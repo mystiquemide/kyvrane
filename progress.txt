@@ -1,4 +1,4 @@
 Current phase: Deployment readiness
 Completed: deterministic backend; sponsor adapters; auditable proof receipts and replay APIs; responsive trade authorization workspace; live verdict and provenance display; durable browser-local receipt history; sponsor-failure fallback; automated and browser QA; verified mobile breakpoints (390/670/980, zero horizontal overflow, 44px tap targets); consolidated Wope-derived design system; public status route; reproducible verdict scenarios route; honest provider-mode health endpoint; custom 404, sitemap, robots, and OpenGraph metadata.
-Blocked: Live sponsor API endpoint access has not been verified. /status reports both providers as unconfigured, which is accurate and intentional until credentials exist.
-Next: deploy the production build and run public-route browser QA.
+Blocked: Live sponsor credentials are not provisioned. Both adapters run seeded demo data through the real code path and are labelled demo everywhere. Deployment and demo video are outstanding.
+Next: deploy to a public URL, record the submission walkthrough (docs/DEMO_SCRIPT.md), and configure sponsor credentials.

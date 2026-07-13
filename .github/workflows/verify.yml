@@ -1,0 +1,45 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Lint, typecheck, test, and build. The same gate that runs before every commit.
+      - run: npm run verify
+
+  no-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sponsor credentials are server-side only. A NEXT_PUBLIC_ prefix would ship them
+      # to the browser, so fail the build rather than leak a key.
+      - name: Reject client-exposed sponsor credentials
+        run: |
+          if grep -rnE 'NEXT_PUBLIC_(SOSOVALUE|SODEX)' --include='*.ts' --include='*.tsx' --include='*.mjs' src/ ; then
+            echo "::error::Sponsor credentials must never be exposed with a NEXT_PUBLIC_ prefix."
+            exit 1
+          fi
+          echo "No client-exposed sponsor credentials found."
+
+      - name: Reject committed env files
+        run: |
+          if git ls-files --error-unmatch .env .env.local 2>/dev/null; then
+            echo "::error::.env files must never be committed."
+            exit 1
+          fi
+          echo "No committed env files."

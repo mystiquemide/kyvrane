@@ -1,5 +1,6 @@
 import type { EvidenceRecord } from "./index";
 import type { SourceMetadata } from "../types";
+import { demoEvidence } from "./demo";
 
 type EvidenceResponse = { data: EvidenceRecord[]; source: SourceMetadata };
 
@@ -47,7 +48,7 @@ export function createSoSoValueAdapter(): SoSoValueAdapterLike {
       const baseUrl = process.env.SOSOVALUE_API_BASE_URL;
 
       if (!apiKey || !baseUrl) {
-        return { data: [], source: buildSource("demo") };
+        return { data: demoEvidence(symbol), source: buildSource("demo") };
       }
 
       const target = `${baseUrl.replace(/\/$/, "")}/evidence?symbol=${encodeURIComponent(symbol)}`;

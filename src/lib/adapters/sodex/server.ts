@@ -1,6 +1,7 @@
 import type { ProviderResult, SourceMetadata } from "../types";
 import type { OrderBook, OrderBookLevel, SoDexAdapter } from "./index";
 import type { TradeProposal } from "@/types/trade";
+import { demoOrderBook } from "./demo";
 
 export interface FillEstimate {
   requestedQuantity: number;
@@ -62,7 +63,7 @@ export function createSoDexAdapter(): SoDexAdapter {
     async getOrderBook(symbol: string): Promise<ProviderResult<OrderBook>> {
       const baseUrl = process.env.SODEX_API_BASE_URL;
       if (!baseUrl) {
-        return { data: { symbol, bids: [], asks: [] }, source: source("demo") };
+        return { data: demoOrderBook(symbol), source: source("demo") };
       }
 
       const target = `${baseUrl.replace(/\/$/, "")}/orderbook?symbol=${encodeURIComponent(symbol)}`;

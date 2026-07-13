@@ -20,13 +20,14 @@ describe("createSoSoValueAdapter", () => {
     delete process.env.SOSOVALUE_API_BASE_URL;
   });
 
-  it("returns empty demo evidence when credentials are missing", async () => {
+  it("returns seeded demo evidence when credentials are missing", async () => {
     delete process.env.SOSOVALUE_API_KEY;
     delete process.env.SOSOVALUE_API_BASE_URL;
 
     const result = await createSoSoValueAdapter().getEvidence("ETH-USDC");
 
-    expect(result.data).toEqual([]);
+    // An empty list here meant no evidence ever reached the policy engine.
+    expect(result.data.length).toBeGreaterThan(0);
     expect(result.source.provider).toBe("SoSoValue");
     expect(result.source.mode).toBe("demo");
     expect(typeof result.source.retrievedAt).toBe("string");

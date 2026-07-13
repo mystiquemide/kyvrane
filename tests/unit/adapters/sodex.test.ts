@@ -85,11 +85,14 @@ describe("estimateFill", () => {
 });
 
 describe("createSoDexAdapter", () => {
-  it("returns demo mode when the endpoint is unconfigured", async () => {
+  it("returns a populated demo order book when the endpoint is unconfigured", async () => {
     delete process.env.SODEX_API_BASE_URL;
     const result = await createSoDexAdapter().getOrderBook("ETH-USDC");
 
-    expect(result.data).toEqual({ symbol: "ETH-USDC", bids: [], asks: [] });
+    // An empty book here would silently skip estimateFill and leave slippage unpriced.
+    expect(result.data.symbol).toBe("ETH-USDC");
+    expect(result.data.asks.length).toBeGreaterThan(0);
+    expect(result.data.bids.length).toBeGreaterThan(0);
     expect(result.source).toMatchObject({ provider: "SoDEX", mode: "demo" });
   });
 

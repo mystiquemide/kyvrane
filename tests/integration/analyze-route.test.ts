@@ -35,14 +35,16 @@ describe("POST /api/trades/analyze", () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => "Unauthorized" } as Response);
 
     const response = await POST(requestFor(validInput));
+    const body = await response.json();
 
+    // SoSoValue is configured but rejecting, so no evidence provenance is attached.
+    // SoDEX is unconfigured, so it still contributes a demo-labelled fill estimate.
+    // One sponsor failing must not take the verdict down with it.
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
-      verdict: "APPROVE",
-      execution: { slippagePct: 0.2 },
-      adapterResults: {},
-      receipt: { id: expect.any(String) },
-    });
+    expect(body.verdict).toBe("APPROVE");
+    expect(body.adapterResults.evidence).toBeUndefined();
+    expect(body.adapterResults.slippage.source.mode).toBe("demo");
+    expect(body.receipt.id).toEqual(expect.any(String));
   });
 
   it("uses SoDEX fill slippage in the deterministic verdict", async () => {
