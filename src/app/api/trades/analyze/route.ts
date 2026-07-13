@@ -5,9 +5,15 @@ import { createReceipt, receiptStore } from "@/lib/engine/receipt";
 import { isTradeAssessmentInput } from "@/lib/schemas/trade-assessment";
 import type { EvidenceResult, SlippageResult, TradeAssessmentInput } from "@/types/trade";
 
+/**
+ * Sponsor results are consumed in both `live` and `demo` mode. Discarding demo results meant
+ * the adapters never ran: no evidence reached the engine and `estimateFill` never executed,
+ * so slippage was whatever the caller claimed. Mode travels with the data in `source.mode`
+ * and the interface labels it, so demo input is never presented as live.
+ */
 async function adaptEvidence(symbol: string): Promise<EvidenceResult | null> {
   const result = await createSoSoValueAdapter().getEvidence(symbol);
-  if (result.source.mode !== "live") return null;
+  if (result.data.length === 0) return null;
 
   const publishedTimes = result.data
     .map((record) => Date.parse(record.publishedAt))
@@ -29,13 +35,16 @@ async function adaptSlippage(
   input: TradeAssessmentInput,
 ): Promise<SlippageResult | null> {
   const result = await createSoDexAdapter().getOrderBook(input.proposal.symbol);
-  if (result.source.mode !== "live") return null;
+  const levels = input.proposal.side === "BUY" ? result.data.asks : result.data.bids;
+  if (levels.length === 0) return null;
 
   const fillEstimate = estimateFill(result.data, input.proposal.side, input.proposal.quantity);
   return {
     slippagePct: fillEstimate.slippagePct,
     feesPct: input.execution.feesPct,
     marketImpactPct: input.execution.marketImpactPct,
+    fillComplete: fillEstimate.complete,
+    unfilledQuantity: fillEstimate.unfilledQuantity,
     source: result.source,
     fillEstimate: {
       filledQuantity: fillEstimate.filledQuantity,
@@ -76,7 +85,13 @@ export async function POST(request: Request) {
       ? { freshnessMinutes: evidence.freshnessMinutes, contradictionCount: evidence.contradictionCount }
       : tradeInput.evidence,
     execution: slippage
-      ? { slippagePct: slippage.slippagePct, feesPct: slippage.feesPct, marketImpactPct: slippage.marketImpactPct }
+      ? {
+          slippagePct: slippage.slippagePct,
+          feesPct: slippage.feesPct,
+          marketImpactPct: slippage.marketImpactPct,
+          fillComplete: slippage.fillComplete,
+          unfilledQuantity: slippage.unfilledQuantity,
+        }
       : tradeInput.execution,
   };
   const decision = evaluateTrade(evaluatedInput);
