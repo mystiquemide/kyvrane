@@ -2,150 +2,210 @@
 
 **Every trade must prove itself.**
 
-### [Live demo: kyvrane.vercel.app](https://kyvrane.vercel.app)
+Kyvrane is a pre-execution firewall for AI-assisted crypto trading. It verifies SoSoValue market evidence, prices the proposal against SoDEX order-book depth, applies deterministic policy, and returns a hash-sealed `APPROVE`, `REVIEW`, or `BLOCK` receipt before capital moves.
 
-Fastest path: open [/scenarios](https://kyvrane.vercel.app/scenarios) and run all three. They return `APPROVE`, `REVIEW`, and `BLOCK` from the real engine. Then check [/status](https://kyvrane.vercel.app/status) to see exactly which providers are live and which are demo.
+[Live Demo](https://kyvrane.vercel.app) · [Scenarios](https://kyvrane.vercel.app/scenarios) · [Provider Status](https://kyvrane.vercel.app/status) · [Docs](https://kyvrane.vercel.app/docs) · [Repository](https://github.com/mystiquemide/kyvrane)
 
-Kyvrane is a pre-execution firewall for AI-assisted crypto trading. It verifies SoSoValue evidence, prices execution against SoDEX order-book depth, applies deterministic policy, and returns an auditable `APPROVE`, `REVIEW`, or `BLOCK` receipt before capital moves.
+> AI can explain evidence. It does not authorize capital. Kyvrane's verdict is owned by deterministic TypeScript.
 
-> **AI explains evidence. It never authorizes capital.** The verdict is owned exclusively by deterministic TypeScript. No model sits in the authorization path.
+## Problem
 
----
+AI trading agents can make trades look profitable without checking the execution path that decides whether the trade survives in the real market.
 
-## The problem
+A proposal can show a 2.40% expected return, but the top of the book may only hold 0.40 ETH. A larger order walks deeper into the book, raises the average fill price, adds slippage and fees, and can turn a positive-looking trade into a negative one before it is placed.
 
-An agent proposes a trade with a 2.40% expected return. It looks profitable.
+For solo traders and builders using AI-assisted trading agents, the missing control is not another strategy generator. The missing control is a proof step that says: this trade has fresh evidence, enough liquidity, acceptable slippage, and a policy verdict before funds move.
 
-Then you price it against the real book. The top level only holds 0.40 ETH, so the order walks up the ladder and the average fill comes in at 3005.10 against a 3000.00 best price. That is 0.17% of slippage. Add fees and market impact, and the *net executable edge* is 1.93%, not 2.40%.
+## Solution
 
-Change one variable, a 0.20% expected return instead of 2.40%, and the same trade goes **negative before it is placed.** Kyvrane blocks it.
+Kyvrane sits before execution. It receives a proposed trade, gathers sponsor-backed evidence, computes the real executable edge, and returns an auditable receipt.
 
-That gap between "expected return" and "what you can actually fill" is where AI trading agents lose money. Kyvrane closes it, and hands you a hash-sealed receipt proving what was decided and why.
+The MVP is deliberately narrow:
 
----
+- It evaluates trade proposals.
+- It issues `APPROVE`, `REVIEW`, or `BLOCK`.
+- It records sources, calculations, policy version, verdict, time, and a SHA-256 receipt hash.
+- It does not connect a wallet, place orders, custody funds, or give financial advice.
 
-## How the sponsors are used
+## Product demo
 
-Both sponsors are load-bearing. Remove either one and the verdict changes.
+Fastest judge path: open [`/scenarios`](https://kyvrane.vercel.app/scenarios), run all three proposals, then open [`/status`](https://kyvrane.vercel.app/status) to see whether providers are live or demo.
 
-| Sponsor | What it provides | What Kyvrane does with it |
+| Route | What to verify |
+|---|---|
+| [`/`](https://kyvrane.vercel.app) | Trade authorization workspace and product framing |
+| [`/scenarios`](https://kyvrane.vercel.app/scenarios) | Reproducible `APPROVE`, `REVIEW`, and `BLOCK` verdicts |
+| [`/status`](https://kyvrane.vercel.app/status) | Provider mode transparency for SoSoValue and SoDEX |
+| [`/docs`](https://kyvrane.vercel.app/docs) | Pipeline, verdicts, provenance, receipts, and API notes |
+
+Screenshots are pending. The live deployment is the current product proof.
+
+## How it works
+
+1. A user or agent submits a trade proposal.
+2. Kyvrane requests market evidence from the SoSoValue adapter.
+3. Kyvrane requests order-book execution conditions from the SoDEX adapter.
+4. The engine calculates net executable edge: `expectedReturn - slippage - fees - marketImpact`.
+5. Deterministic policy checks edge, slippage, evidence age, contradiction count, and notional exposure.
+6. The engine returns `APPROVE`, `REVIEW`, or `BLOCK` with reason codes.
+7. A Trade Proof Receipt records inputs, source modes, calculations, policy version, verdict, and issue time.
+8. The receipt is sealed with a canonical SHA-256 hash and can be replayed.
+
+## Key features
+
+- **Deterministic authorization** - no LLM decides whether capital can move.
+- **Sponsor-backed evidence path** - SoSoValue evidence freshness and contradiction counts affect the verdict.
+- **Execution-aware pricing** - SoDEX order-book depth is walked with `estimateFill`, so a 1 ETH order and a 5 ETH order can produce different verdicts.
+- **Hash-sealed receipts** - every decision gets a tamper-evident proof receipt.
+- **Replay API** - captured assessments can be re-evaluated without hiding their original source metadata.
+- **Provider transparency** - `/status` publishes whether each adapter is using live sponsor data or seeded demo data.
+- **No custody by design** - Kyvrane cannot move funds, connect a wallet, or place orders.
+
+## Why it is different
+
+| Alternative | What it does | Kyvrane difference |
 |---|---|---|
-| **SoSoValue** | Timestamped market evidence | Derives evidence **freshness** and a **contradiction count**. Stale evidence triggers `REVIEW`; evidence past the policy window triggers `BLOCK`. |
-| **SoDEX** | Order-book depth | Walks the book with `estimateFill` to compute the **real average fill price** and **slippage** for the requested size. Slippage above policy triggers `BLOCK`. |
+| Trading bot | Generates or executes trades | Kyvrane is a pre-execution control, not a strategy engine. |
+| LLM risk summary | Explains a proposed trade | Kyvrane lets AI explain, but deterministic code owns the verdict. |
+| Static checklist | Asks a user to review manually | Kyvrane computes slippage, evidence freshness, contradiction count, and policy outcomes. |
+| Demo-only sponsor integration | Shows sponsor logos or sample cards | Kyvrane routes sponsor data through the decision engine, and labels demo mode honestly. |
 
-The SoDEX fill estimate is not decorative. A 1 ETH order and a 5 ETH order against the same book produce different slippage, different net edge, and can produce different verdicts. That is the point.
+## Architecture
 
-### Live vs demo, stated honestly
-
-Sponsor credentials are not yet provisioned, so both adapters currently run in **`demo`** mode against a seeded order book and evidence set. Every value derived from them is labelled `DEMO` in the interface and in the API response, and `/status` publishes the mode of each provider.
-
-Demo data still produces a **real** verdict: the engine is pure, the math is identical, and the receipt is hash-sealed. What changes is the origin and freshness of the inputs, not the integrity of the decision. Nothing in this repository presents fallback data as live. The moment `SOSOVALUE_API_KEY` and `SODEX_API_BASE_URL` are set, the same code path flips to `live` with no other change.
-
----
-
-## The verdict pipeline
-
-```
-proposal ──▶ SoSoValue evidence ──┐
-                                  ├──▶ deterministic policy ──▶ APPROVE / REVIEW / BLOCK
-proposal ──▶ SoDEX order book ────┘             │
-             (estimateFill)                     ▼
-                                       SHA-256 proof receipt
+```mermaid
+flowchart LR
+  U[User or AI agent] --> API[POST /api/trades/analyze]
+  API --> SSV[SoSoValue adapter]
+  API --> SOD[SoDEX adapter]
+  SSV --> E[Deterministic policy engine]
+  SOD --> E
+  E --> R[Trade Proof Receipt]
+  R --> H[SHA-256 contentHash]
+  R --> UI[Workspace, scenarios, receipts]
+  API --> Status[GET /api/health]
 ```
 
-1. **Evidence** (SoSoValue): freshness in minutes, contradiction count.
-2. **Execution** (SoDEX): walk the book, compute average fill and slippage for the size.
-3. **Policy** (pure TypeScript, no network, no AI): net edge, slippage, evidence age, contradictions, notional limits.
-4. **Receipt**: canonical SHA-256 seal over the assessment and the decision.
+Trust boundaries:
 
-Net executable edge = `expectedReturn − slippage − fees − marketImpact`.
+- Provider adapters own HTTP and authentication.
+- API routes orchestrate requests and validation.
+- The decision engine is pure TypeScript with no network or AI calls.
+- UI components never call sponsor APIs directly.
+- Sponsor keys are server-side only.
 
----
+## Sponsor integrations
 
-## See it work
+### SoSoValue
 
-Three fixed proposals that deterministically return each verdict. Run them yourself at `/scenarios`:
+- Supplies timestamped market evidence.
+- Kyvrane derives evidence freshness and contradiction count from that evidence.
+- Stale evidence can trigger `REVIEW`; evidence outside the policy window can trigger `BLOCK`.
+- Environment variables: `SOSOVALUE_API_KEY`, `SOSOVALUE_API_BASE_URL`.
 
-| # | Proposal | Verdict | Why |
-|---|---|---|---|
-| 01 | ETH-USDC, BUY, 1 @ 2.40% | `APPROVE` | Net edge survives execution and clears the 1.00% minimum |
-| 02 | ETH-USDC, BUY, 5 @ 2.40% | `REVIEW` | Same edge, 5x the size. Deeper into the book, and $15,000 notional passes the $10,000 manual-review gate |
-| 03 | ETH-USDC, BUY, 1 @ 0.20% | `BLOCK` | Execution costs exceed the edge. Net goes negative |
+### SoDEX
 
-These verdicts are asserted in the test suite **through the real API route**, so the page can never contradict the engine.
+- Supplies order-book depth for execution checks.
+- Kyvrane walks the book with `estimateFill` to compute average fill price and slippage for the requested size.
+- Slippage above policy can trigger `BLOCK`; larger notional can trigger `REVIEW`.
+- Environment variable: `SODEX_API_BASE_URL`.
 
----
+### Live vs demo status
 
-## Routes
+Sponsor credentials are not provisioned in this repo, so both adapters currently run seeded demo data through the same code path. The UI and API label those values as `DEMO`, and `/status` publishes the mode of each provider.
 
-| Route | Purpose |
+Demo mode still exercises the real engine, policy math, receipt hashing, and routes. What changes is the origin of the inputs, not the verdict path.
+
+## Live deployment and proof
+
+| Proof item | Value |
 |---|---|
-| `/` | Landing and trade authorization workspace |
-| `/scenarios` | Three reproducible verdicts, runnable |
-| `/status` | Live or demo mode of every provider |
-| `/docs` | Pipeline, verdicts, provenance, receipts, API |
+| Live app | https://kyvrane.vercel.app |
+| Scenarios | https://kyvrane.vercel.app/scenarios |
+| Provider status | https://kyvrane.vercel.app/status |
+| Repository | https://github.com/mystiquemide/kyvrane |
+| Sponsor credential status | Pending - adapters currently run labelled demo data |
+| Demo video | Pending |
 
-### API
+## Tech stack
 
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/trades/analyze` | Validate a proposal, gather sponsor data, evaluate policy, issue a receipt |
-| `GET /api/receipts` | List receipts, newest first |
-| `GET /api/receipts/:id` | Retrieve one receipt |
-| `POST /api/receipts/:id/replay` | Re-evaluate a captured assessment, retaining its source metadata |
-| `GET /api/health` | Service status and per-provider mode |
+- **Frontend:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4
+- **Testing:** Vitest, ESLint, TypeScript typecheck
+- **Decision engine:** Pure TypeScript policy engine
+- **Proof:** SHA-256 content hash over canonical receipts
+- **Deployment:** Vercel
+- **State:** Browser-local receipt history for the MVP
 
-Invalid JSON or financially invalid values return a generic `400` without leaking request data or internal errors.
-
----
-
-## What the receipt hash proves, and what it does not
-
-The `contentHash` is a SHA-256 seal over the canonical receipt, **including the moment it was issued**. It reveals any later tampering with that receipt.
-
-It is **not** a fingerprint of the inputs. Running the same scenario twice produces two different hashes, because they are two distinct decisions taken at two distinct times. The reproducibility guarantee lives in the **verdict**: the same input always returns the same verdict and the same reason codes.
-
-The hash does not prove a market outcome and does not guarantee profit.
-
----
-
-## Quickstart
+## Installation instructions
 
 ```bash
+git clone https://github.com/mystiquemide/kyvrane.git
+cd kyvrane
 npm install
 npm run setup:hooks
-cp .env.example .env.local   # optional, works out of the box in demo mode
+cp .env.example .env.local
 npm run dev
 ```
 
-Kyvrane runs with no credentials. Both sponsors fall back to seeded, clearly-labelled demo data.
+Kyvrane runs without credentials in labelled demo mode.
 
-To go live, set `SOSOVALUE_API_KEY`, `SOSOVALUE_API_BASE_URL`, and `SODEX_API_BASE_URL`. Check `/status` to confirm the mode flipped.
-
-## Verification
+To connect live providers, set:
 
 ```bash
-npm run verify   # lint, typecheck, 90 tests, production build
+SOSOVALUE_API_KEY=your_sosovalue_key
+SOSOVALUE_API_BASE_URL=https://example.sosovalue.api
+SODEX_API_BASE_URL=https://example.sodex.api
 ```
 
-CI runs the same gate on every push and pull request, plus a check that fails the build if a sponsor credential is ever exposed with a `NEXT_PUBLIC_` prefix.
+Then open `/status` to confirm the provider modes.
 
----
+## Testing
 
-## Security
+```bash
+npm run verify
+```
 
-- Sponsor keys are **server-side only**. CI rejects any `NEXT_PUBLIC_` sponsor variable.
-- Strict CSP, `X-Frame-Options`, `nosniff`, HSTS, and a locked-down `Permissions-Policy`.
-- `Cache-Control: no-store` on every API route. A verdict about capital is never cached.
-- No custody, no wallet connection, no order placement. Kyvrane cannot move funds by design.
+`npm run verify` runs:
 
-## Scope
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-Kyvrane evaluates proposals and issues receipts. It does not hold funds, connect a wallet, place orders, or give financial advice. Custody and autonomous execution are explicitly out of scope.
+The suite covers deterministic verdicts, provider adapters, receipt hashing, replay behavior, and API-route behavior for the reproducible `APPROVE`, `REVIEW`, and `BLOCK` scenarios.
 
-## Project state
+## Challenges and lessons
 
-`memory.md` holds durable project state. `progress.txt` tracks the current phase. The versioned pre-commit hook refreshes only its generated section and runs `npm run verify`.
+- Sponsor data must be integral to the verdict, not decorative.
+- A narrow working firewall is stronger than a broad trading-agent demo.
+- The UI must never blur live provider data and fallback demo data.
+- Receipt hashes prove tamper evidence for a specific issued receipt, not profit or market truth.
+- The clean product boundary is important: Kyvrane evaluates and proves; it does not execute.
+
+## Roadmap
+
+### Before submission
+
+- Record the submission walkthrough from `docs/DEMO_SCRIPT.md`.
+- Add final demo video link to this README.
+- Keep `/scenarios` and `/status` stable for judges.
+
+### Post-hackathon V1
+
+- Provision live SoSoValue and SoDEX credentials.
+- Add signed testnet execution handoff while keeping custody out of scope.
+- Export receipts for external audit trails.
+
+### Longer term
+
+- Multi-venue execution checks.
+- Policy templates for different trader risk profiles.
+- Agent integration SDK for pre-trade authorization.
+
+## Scope and safety
+
+Kyvrane is unaudited hackathon software. It does not custody assets, connect wallets, place trades, or provide financial advice. It is a pre-execution risk and proof layer for trade proposals.
 
 ## License
 
