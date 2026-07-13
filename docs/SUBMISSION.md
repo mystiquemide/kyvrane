@@ -2,6 +2,11 @@
 
 Paste-ready text for the SoSoValue Buildathon submission form. Nothing here claims a capability the repository cannot demonstrate.
 
+**Live demo:** https://kyvrane.vercel.app
+**Repo:** https://github.com/mystiquemide/kyvrane
+
+Verified live in production: `APPROVE` at 1 ETH (0.17% slippage), `REVIEW` at 5 ETH (0.51% slippage, notional gate), `BLOCK` at a 0.20% expected return (net edge -0.27%).
+
 ---
 
 ## One-liner
@@ -68,10 +73,11 @@ Next.js 16 (App Router), TypeScript, deterministic policy engine, SHA-256 receip
 
 ## Checklist before submitting
 
-- [ ] Live demo deployed and URL added here
-- [ ] Demo video recorded (see `docs/DEMO_SCRIPT.md`) and URL added here
-- [ ] Sponsor API credentials configured, `/status` confirms `live`, README updated
+- [x] Live demo deployed: https://kyvrane.vercel.app
+- [ ] **Demo video recorded** (see `docs/DEMO_SCRIPT.md`) and URL added here
+- [ ] **Sponsor API credentials configured**, `/status` confirms `live`, README updated
 - [x] Public repo with MIT license
 - [x] CI green
 - [x] `/scenarios` proves all three verdicts through the real API
 - [x] `/status` publishes provider modes honestly
+- [x] Security headers, no client-exposed secrets, custom 404, OG/sitemap/robots on the live domain

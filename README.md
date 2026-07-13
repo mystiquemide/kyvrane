@@ -2,6 +2,10 @@
 
 **Every trade must prove itself.**
 
+### [Live demo: kyvrane.vercel.app](https://kyvrane.vercel.app)
+
+Fastest path: open [/scenarios](https://kyvrane.vercel.app/scenarios) and run all three. They return `APPROVE`, `REVIEW`, and `BLOCK` from the real engine. Then check [/status](https://kyvrane.vercel.app/status) to see exactly which providers are live and which are demo.
+
 Kyvrane is a pre-execution firewall for AI-assisted crypto trading. It verifies SoSoValue evidence, prices execution against SoDEX order-book depth, applies deterministic policy, and returns an auditable `APPROVE`, `REVIEW`, or `BLOCK` receipt before capital moves.
 
 > **AI explains evidence. It never authorizes capital.** The verdict is owned exclusively by deterministic TypeScript. No model sits in the authorization path.
