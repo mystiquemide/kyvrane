@@ -12,9 +12,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const title = "Kyvrane | Trade Authorization";
+const description = "Deterministic pre-execution risk verification for AI-assisted crypto trades.";
+
 export const metadata: Metadata = {
-  title: "Kyvrane | Trade Authorization",
-  description: "Deterministic pre-execution risk verification for AI-assisted crypto trades.",
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: "%s" },
+  description,
+  applicationName: "Kyvrane",
+  openGraph: {
+    type: "website",
+    siteName: "Kyvrane",
+    title,
+    description,
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
