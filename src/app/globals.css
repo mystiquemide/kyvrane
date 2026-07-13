@@ -1390,7 +1390,12 @@ button { cursor: pointer; }
   .closing-meta { left: 24px; right: 24px; flex-wrap: wrap; gap: 12px 22px; }
 
   .site-footer { grid-template-columns: 1fr; padding: 38px 16px; gap: 30px; }
-  .site-footer nav { justify-content: flex-start; }
+  /* Standalone nav links need a real touch target (~44px) on mobile.
+     Inline prose links are left alone: padding them out would break text flow. */
+  .site-footer nav { justify-content: flex-start; gap: 0 24px; }
+  .site-footer nav a { min-height: 44px; align-items: center; }
+  .public-index { gap: 0; }
+  .public-index a { min-height: 44px; display: flex; align-items: center; }
 
   .public-hero { min-height: 480px; padding: 78px 16px 56px; }
   .public-hero > div:last-child p { font-size: 16px; line-height: 24px; }
